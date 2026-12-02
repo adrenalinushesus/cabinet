@@ -874,12 +874,12 @@
     };
   }
 
-  var S=null;
+  var S=null, freshDevice=false;
 
   function load(){
     try{
       var raw=localStorage.getItem(KEY);
-      if(!raw){S=demo();save();return;}
+      if(!raw){S=demo();save();freshDevice=true;return;}
       S=JSON.parse(raw);
     }catch(e){S=demo();return;}
     var d=demo();
@@ -1610,8 +1610,8 @@
       var f=g.files&&g.files['cabinet.json'];
       if(!f||!f.content)throw new Error('нет данных');
       var remote=JSON.parse(f.content);
-      if(remote.updatedAt&&remote.updatedAt>=(S.updatedAt||0)){
-        S=remote;renderAll();localStorage.setItem(KEY,JSON.stringify(S));
+      if(remote.updatedAt&&(freshDevice||remote.updatedAt>=(S.updatedAt||0))){
+        S=remote;freshDevice=false;renderAll();localStorage.setItem(KEY,JSON.stringify(S));
         setSyncState('загружено из облака');
         if(!silent)toast('данные из облака');
       }else{
