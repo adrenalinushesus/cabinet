@@ -1,5 +1,5 @@
-const CACHE = 'cabinet-v3';
-const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-180.png'];
+const CACHE = 'cabinet-v4';
+const SHELL = ['./', './index.html', './manifest.webmanifest', './poster.jpg', './icons/icon-192.png', './icons/icon-180.png'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));

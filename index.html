@@ -330,6 +330,7 @@
   .overlay.on{display:flex}
   .modal{background:var(--paper);border-radius:22px;padding:22px;width:100%;max-width:440px;box-shadow:0 30px 60px rgba(43,50,38,.25);max-height:88vh;overflow:auto}
   .modal h3{font-family:var(--serif);font-size:20px;margin:0 0 16px;font-weight:600}
+  .modal.wide{max-width:760px}
   .modal .field{margin-bottom:11px}
   .irow{display:grid;grid-template-columns:1fr 96px 26px;gap:6px;margin-bottom:6px;align-items:center}
   .irow .icost{text-align:right}
@@ -338,6 +339,41 @@
   .phprev{height:150px;border-radius:14px;background:#F2F0E4 center/cover no-repeat;display:grid;place-items:center;cursor:pointer;border:1px dashed #D8DCCB;color:#A9B09B;font-size:12px;transition:.15s}
   .phprev:hover{border-color:var(--matcha);background-color:#EEF1E3}
   .phprev:not(.empty){border-style:solid}
+
+  /* ---------- таймер ---------- */
+  .timer{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+  .clock{font-family:var(--serif);font-size:40px;letter-spacing:-1px;line-height:1;min-width:128px}
+  .clock small{display:block;font-family:var(--sans);font-size:11.5px;color:var(--muted);letter-spacing:0;margin-top:5px}
+  .tbtns{display:flex;flex-direction:column;gap:7px}
+  .word .pr{font-size:12px;color:var(--muted);margin-top:3px}
+
+  /* ---------- тренировки ---------- */
+  .vadd{display:flex;gap:8px;flex-wrap:wrap}
+  .vadd .input{flex:1 1 200px}
+  .vgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:16px}
+  @media (max-width:1000px){.vgrid{grid-template-columns:1fr}}
+  .vcard{background:#FDFBF4;border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+  .vthumb{position:relative;aspect-ratio:16/9;background:#EFEDE0;cursor:pointer;overflow:hidden}
+  .vthumb img{width:100%;height:100%;object-fit:cover;display:block}
+  .vthumb .play{position:absolute;inset:0;display:grid;place-items:center;background:rgba(43,50,38,.15);color:#fff;font-size:30px;transition:.15s;text-shadow:0 2px 10px rgba(0,0,0,.35)}
+  .vthumb:hover .play{background:rgba(43,50,38,.3)}
+  .vbody{padding:11px 13px 13px;display:flex;flex-direction:column;gap:9px;flex:1}
+  .vtitle{font-size:13.5px;line-height:1.35;font-weight:600}
+  .vrow{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:auto}
+  .chip{font-size:11.5px;border-radius:9px;padding:5px 9px;background:#F1F3EC;color:#6D7661;border:1px solid transparent;transition:.15s}
+  .chip:hover{background:#E8EBDD}
+  .chip.on{background:var(--matcha);color:#fff}
+  .chip.fav.on{background:var(--straw);color:#fff}
+  .rate{display:flex;gap:1px;margin-left:auto}
+  .rate button{font-size:15px;color:#D8DCCB;padding:0 2px;line-height:1}
+  .rate button.on{color:#EFB24C}
+  .vdel{color:#C9CFBE;font-size:13px;padding:0 4px}
+  .vdel:hover{color:var(--straw)}
+
+  /* ---------- постер ---------- */
+  .poster-wrap{display:flex;justify-content:flex-end;margin-top:22px}
+  .poster{width:min(320px,64%);transform:rotate(-2deg);border:7px solid #fff;border-radius:4px;box-shadow:0 18px 42px rgba(43,50,38,.22);overflow:hidden}
+  .poster img{display:block;width:100%;height:auto}
 
   /* ---------- мобильное ---------- */
   .bottom{display:none}
@@ -412,6 +448,7 @@
         <button data-go="rewards"><span class="ico">★</span> Звёзды и награды <span class="badge" id="navstars">0</span></button>
         <button data-go="goals"><span class="ico">✧</span> Цели сезона</button>
         <button data-go="ideas"><span class="ico">☐</span> Что делать?</button>
+        <button data-go="videos"><span class="ico">▷</span> Тренировки</button>
       </nav>
     </div>
     <div>
@@ -473,6 +510,26 @@
         </div>
 
         <div>
+          <div class="card">
+            <h2 class="block">фокус <span class="ln"></span> <span class="hint" id="focusweek"></span></h2>
+            <div class="timer">
+              <div class="clock" id="clock">00:00<small id="clocksub">нажми старт</small></div>
+              <div class="tbtns">
+                <button class="btn" id="timerbtn">старт</button>
+                <button class="btn ghost sm" id="timerreset">сброс</button>
+              </div>
+            </div>
+            <div class="field" style="margin-top:12px">
+              <label>чем занята</label>
+              <select class="input" id="timersection">
+                <option>монтаж</option>
+                <option>учёба</option>
+                <option>тренировка</option>
+                <option>сербский</option>
+              </select>
+            </div>
+          </div>
+
           <div class="card stars-card">
             <h2 class="block">звёзды <span class="ln"></span> <span class="hint" id="starsweek"></span></h2>
             <div class="stars-top">
@@ -492,21 +549,23 @@
           </div>
 
           <div class="card">
-            <h2 class="block">реч дана <span class="ln"></span> <span class="hint">сербский</span></h2>
+            <h2 class="block">фраза дня <span class="ln"></span> <span class="hint">сербский</span></h2>
             <div class="word">
               <div style="flex:1">
                 <div class="sr" id="w-sr">—</div>
                 <div class="ru" id="w-ru"></div>
-                <div class="ex" id="w-ex"></div>
+                <div class="pr" id="w-pr"></div>
               </div>
               <div style="display:flex;flex-direction:column;gap:7px">
                 <button class="iconbtn" id="speak" title="озвучить">🔊</button>
-                <button class="iconbtn" id="newword" title="другое слово">↻</button>
+                <button class="iconbtn" id="newword" title="другая фраза">↻</button>
               </div>
             </div>
           </div>
         </div>
       </div>
+
+      <div class="poster-wrap"><div class="poster"><img src="poster.jpg" alt=""></div></div>
     </section>
 
     <!-- ================= НЕДЕЛЯ ================= -->
@@ -631,6 +690,28 @@
       <button class="btn wide" id="addidea" style="margin-top:14px">+ добавить идею</button>
     </section>
 
+    <!-- ================= ТРЕНИРОВКИ ================= -->
+    <section class="screen" data-screen="videos">
+      <div class="script">pilates & body</div>
+      <h1>тренировки</h1>
+      <p class="sub">Пилатес Риты Марк. Отмечай, что уже посмотрела, что берёшь в постоянку, и ставь оценку — видно, какие тренировки реально заходят.</p>
+
+      <div class="card" style="margin-top:20px">
+        <div class="vadd">
+          <input class="input" id="vurl" placeholder="ссылка на видео YouTube…">
+          <input class="input" id="vtitle" placeholder="название (можно не писать)">
+          <button class="btn" id="vaddbtn">добавить</button>
+        </div>
+        <div class="vgrid" id="vgrid"></div>
+      </div>
+
+      <div class="card">
+        <h2 class="block">канал <span class="ln"></span></h2>
+        <p class="hint" style="margin:0 0 10px">Рита Марк — Пилатес: тренировки для дома, 10–40 минут.</p>
+        <a class="btn ghost sm" href="https://www.youtube.com/@markofit" target="_blank" rel="noopener">открыть канал на YouTube</a>
+      </div>
+    </section>
+
     <!-- ================= НАСТРОЙКИ ================= -->
     <section class="screen" data-screen="settings">
       <div class="script">system</div>
@@ -686,6 +767,7 @@
   <button data-go="rewards"><span class="ico">★</span> Звёзды и награды</button>
   <button data-go="goals"><span class="ico">✧</span> Цели сезона</button>
   <button data-go="ideas"><span class="ico">☐</span> Что делать?</button>
+  <button data-go="videos"><span class="ico">▷</span> Тренировки</button>
   <button data-go="settings"><span class="ico">⚙</span> Настройки</button>
 </div></div>
 
@@ -804,6 +886,7 @@
   function $$(s){return Array.prototype.slice.call(document.querySelectorAll(s));}
   function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
   function money(n){n=Math.round(+n||0);return n.toLocaleString('ru-RU')+' ₽';}
+  function fmtMin(m){return m>=60?Math.floor(m/60)+' ч '+(m%60?(m%60)+' мин':''):m+' мин';}
 
   var toastT;
   function toast(m){var el=$('#toast');el.textContent=m;el.classList.add('on');clearTimeout(toastT);toastT=setTimeout(function(){el.classList.remove('on');},2400);}
@@ -860,16 +943,38 @@
          ]}
       ],
       words:[
-        {sr:'zdravo',ru:'привет',ex:'Zdravo! Kako si?'},
-        {sr:'hvala',ru:'спасибо',ex:'Hvala ti puno.'},
-        {sr:'molim',ru:'пожалуйста',ex:'Molim te, sedi.'},
-        {sr:'voda',ru:'вода',ex:'Hoću vodu.'},
-        {sr:'rad',ru:'работа',ex:'Idem na rad.'},
-        {sr:'kafa',ru:'кофе',ex:'Jednu kafu, molim.'},
-        {sr:'ljubav',ru:'любовь',ex:'Ljubav je važna.'},
-        {sr:'dan',ru:'день',ex:'Lep dan!'}
+        {sr:'Zdravo!',ru:'Привет!',pr:'здраво'},
+        {sr:'Dobar dan',ru:'Добрый день',pr:'добар дан'},
+        {sr:'Doviđenja',ru:'До свидания',pr:'довидженя'},
+        {sr:'Hvala',ru:'Спасибо',pr:'хвала'},
+        {sr:'Molim',ru:'Пожалуйста',pr:'молим'},
+        {sr:'Izvinite',ru:'Извините',pr:'извините'},
+        {sr:'Kako si?',ru:'Как дела?',pr:'како си'},
+        {sr:'Dobro sam',ru:'У меня всё хорошо',pr:'добро сам'},
+        {sr:'Ne razumem',ru:'Я не понимаю',pr:'не разумем'},
+        {sr:'Govorite li engleski?',ru:'Вы говорите по-английски?',pr:'говорите ли енглески'},
+        {sr:'Koliko košta?',ru:'Сколько стоит?',pr:'колико кошта'},
+        {sr:'Gde je WC?',ru:'Где туалет?',pr:'где је ве-це'},
+        {sr:'Račun, molim',ru:'Счёт, пожалуйста',pr:'рачун, молим'},
+        {sr:'Jednu kafu, molim',ru:'Один кофе, пожалуйста',pr:'једну кафу, молим'},
+        {sr:'Vodu, molim',ru:'Воду, пожалуйста',pr:'воду, молим'},
+        {sr:'Ja sam iz Rusije',ru:'Я из России',pr:'ја сам из русије'},
+        {sr:'Treba mi pomoć',ru:'Мне нужна помощь',pr:'треба ми помоћ'},
+        {sr:'Stan',ru:'квартира',pr:'стан'},
+        {sr:'Posao',ru:'работа',pr:'посао'},
+        {sr:'Autobus',ru:'автобус',pr:'аутобус'},
+        {sr:'Vidimo se',ru:'До встречи',pr:'видимо се'},
+        {sr:'Izvolite',ru:'Вот, пожалуйста',pr:'изволите'}
       ],
+      videos:[
+        {id:uid(),vid:'Yro5mWLzE4M',title:'30 минут пилатес на всё тело',watched:false,favorite:false,rating:0},
+        {id:uid(),vid:'t7ALJioByoQ',title:'Лёгкие ноги и свободный таз — 15 мин мобильность ТБС',watched:false,favorite:false,rating:0},
+        {id:uid(),vid:'3fS6TAc-fmw',title:'10 мин пилатес в критические дни',watched:false,favorite:false,rating:0},
+        {id:uid(),vid:'BOaZzURLwj0',title:'7 мин глубокие мышцы кора без скручиваний',watched:false,favorite:false,rating:0}
+      ],
+      focus:{},
       theme:{name:'cream',photo:''},
+      wordsVersion:2,
       wordIdx:0
     };
   }
@@ -883,7 +988,8 @@
       S=JSON.parse(raw);
     }catch(e){S=demo();return;}
     var d=demo();
-    ['days','tasks','habits','ledger','rewards','goals','services','projects','words','ideas'].forEach(function(k){if(!S[k])S[k]=d[k];});
+    ['days','tasks','habits','ledger','rewards','goals','services','projects','words','ideas','videos','focus'].forEach(function(k){if(!S[k])S[k]=d[k];});
+    if(!S.wordsVersion||S.wordsVersion<2){S.words=d.words;S.wordsVersion=2;}
     if(!S.name)S.name='Алина';
     if(typeof S.wordIdx!=='number')S.wordIdx=0;
     if(!S.updatedAt)S.updatedAt=Date.now();
@@ -980,7 +1086,8 @@
     $('#habcount').textContent=doneH+' / '+S.habits.length;
 
     var w=S.words[S.wordIdx%S.words.length]||{sr:'—'};
-    $('#w-sr').textContent=w.sr;$('#w-ru').textContent=w.ru||'';$('#w-ex').textContent=w.ex||'';
+    $('#w-sr').textContent=w.sr;$('#w-ru').textContent=w.ru||'';
+    $('#w-pr').textContent=w.pr?('читается: '+w.pr):(w.ex||'');
 
     $('#summary').value=D.summary||'';
     $('#closed-hint').textContent=D.closed?'закрыт в '+(D.closedAt||'—'):'';
@@ -993,6 +1100,10 @@
     $('#plantmini').innerHTML=plantSVG(st,72);
     $('#plantcap').innerHTML='<b>'+STAGE_NAMES[st]+'</b>растёт с каждым делом';
     $('#starsweek').textContent='заработано '+earned()+' ★';
+
+    var mins=0, ws=startOfWeek(now);
+    for(var i2=0;i2<7;i2++){ mins += (S.focus[dkey(addDays(ws,i2))]||0); }
+    $('#focusweek').textContent = mins ? 'за неделю '+fmtMin(mins) : 'на этой неделе 0';
   }
 
   function taskHTML(x){
@@ -1251,6 +1362,98 @@
     $('#overlay').classList.add('on');
   }
 
+  /* ================= ТАЙМЕР ================= */
+  var timer={running:false,sec:0,reported:0,tick:null};
+
+  function fmtClock(s){var m=Math.floor(s/60),ss=s%60;return pad(m)+':'+pad(ss);}
+
+  function renderFocusWeek(){
+    var base=startOfWeek(new Date()),mins=0;
+    for(var i=0;i<7;i++){mins+=(S.focus[dkey(addDays(base,i))]||0);}
+    var el=$('#focusweek');
+    if(el)el.textContent=mins?'за неделю '+fmtMin(mins):'на этой неделе 0';
+  }
+
+  function addFocus(min){
+    if(min<=0)return;
+    var k=dkey(new Date());
+    S.focus[k]=(S.focus[k]||0)+min;
+    save();renderFocusWeek();
+  }
+
+  function timerStop(){
+    if(timer.tick){clearInterval(timer.tick);timer.tick=null;}
+    timer.running=false;
+    var b=$('#timerbtn');if(b)b.textContent='старт';
+    var whole=Math.floor(timer.sec/60);
+    if(whole>timer.reported){addFocus(whole-timer.reported);timer.reported=whole;}
+    var sub=$('#clocksub');if(sub)sub.textContent='на паузе';
+  }
+
+  function timerTick(){
+    timer.sec++;
+    var el=$('#clock');
+    if(el)el.innerHTML=fmtClock(timer.sec)+'<small id="clocksub">'+($('#timersection')?$('#timersection').value:'фокус')+' · идёт</small>';
+    if(Math.floor(timer.sec/60)>timer.reported){
+      /* каждую полную минуту держим в памяти, в данные пишем при остановке */
+    }
+  }
+
+  if($('#timerbtn')){
+    $('#timerbtn').addEventListener('click',function(){
+      if(timer.running){timerStop();return;}
+      timer.running=true;this.textContent='пауза';
+      timer.tick=setInterval(timerTick,1000);
+    });
+    $('#timerreset').addEventListener('click',function(){
+      timerStop();timer.sec=0;timer.reported=0;
+      var el=$('#clock');
+      if(el)el.innerHTML='00:00<small id="clocksub">нажми старт</small>';
+    });
+  }
+
+  /* ================= ТРЕНИРОВКИ ================= */
+  function ytId(u){
+    if(!u)return '';
+    var m=String(u).trim().match(/(?:youtu\.be\/|v=|embed\/|shorts\/|live\/)([A-Za-z0-9_-]{11})/);
+    return m?m[1]:'';
+  }
+
+  function videoHTML(v){
+    var thumb='https://i.ytimg.com/vi/'+v.vid+'/mqdefault.jpg';
+    var stars='';
+    for(var i=1;i<=5;i++){stars+='<button class="'+(v.rating>=i?'on':'')+'" data-rate="'+v.id+'" data-val="'+i+'">★</button>';}
+    return '<div class="vcard">'+
+      '<div class="vthumb" data-play="'+v.id+'"><img loading="lazy" src="'+thumb+'" alt=""><span class="play">▶</span></div>'+
+      '<div class="vbody"><div class="vtitle">'+esc(v.title||'видео')+'</div>'+
+      '<div class="vrow">'+
+        '<button class="chip '+(v.watched?'on':'')+'" data-watch="'+v.id+'">смотрела</button>'+
+        '<button class="chip fav '+(v.favorite?'on':'')+'" data-fav="'+v.id+'">постоянно</button>'+
+        '<div class="rate">'+stars+'</div>'+
+        '<button class="vdel" data-delvideo="'+v.id+'" title="удалить">✕</button>'+
+      '</div></div></div>';
+  }
+
+  function renderVideos(){
+    var el=$('#vgrid');if(!el)return;
+    el.innerHTML=S.videos.map(videoHTML).join('')||'<p class="hint">пока пусто — вставь ссылку на тренировку</p>';
+  }
+
+  function openVideo(id){
+    var v=S.videos.filter(function(x){return x.id===id;})[0];
+    if(!v)return;
+    if(!v.watched){v.watched=true;save();renderVideos();}
+    $('#modal').classList.add('wide');
+    $('#modal').innerHTML='<h3>'+esc(v.title||'видео')+'</h3>'+
+      '<div style="position:relative;padding-top:56.25%;border-radius:14px;overflow:hidden;background:#000">'+
+      '<iframe src="https://www.youtube-nocookie.com/embed/'+v.vid+'?autoplay=1&rel=0" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen style="position:absolute;inset:0;width:100%;height:100%;border:0"></iframe></div>'+
+      '<div style="display:flex;gap:8px;margin-top:14px;align-items:center">'+
+      '<a class="btn ghost sm" href="https://www.youtube.com/watch?v='+v.vid+'" target="_blank" rel="noopener">открыть на YouTube</a>'+
+      '<button class="btn" id="vclose" style="margin-left:auto">закрыть</button></div>';
+    $('#overlay').classList.add('on');
+    $('#vclose').onclick=closeOverlay;
+  }
+
   /* ================= НАВИГАЦИЯ ================= */
   function go(name){
     $$('.screen').forEach(function(s){s.classList.toggle('on',s.dataset.screen===name);});
@@ -1261,6 +1464,7 @@
     if(name==='rewards')renderRewards();
     if(name==='goals')renderGoals();
     if(name==='ideas')renderIdeas();
+    if(name==='videos')renderVideos();
     window.scrollTo(0,0);
     layoutSparkles();
     closeSheet();
@@ -1311,6 +1515,29 @@
     if((b=e.target.closest('[data-h]'))){
       var hh=S.habits.filter(function(x){return x.id===b.dataset.h;})[0];
       if(hh)toggleHabit(hh,b.dataset.d);
+      return;
+    }
+    if((b=e.target.closest('[data-play]'))){openVideo(b.dataset.play);return;}
+    if((b=e.target.closest('[data-watch]'))){
+      var vw=S.videos.filter(function(x){return x.id===b.dataset.watch;})[0];
+      if(vw){vw.watched=!vw.watched;save();renderVideos();}
+      return;
+    }
+    if((b=e.target.closest('[data-fav]'))){
+      var vf=S.videos.filter(function(x){return x.id===b.dataset.fav;})[0];
+      if(vf){vf.favorite=!vf.favorite;save();renderVideos();}
+      return;
+    }
+    if((b=e.target.closest('[data-rate]'))){
+      var vr=S.videos.filter(function(x){return x.id===b.dataset.rate;})[0];
+      if(vr){var val=+b.dataset.val;vr.rating=(vr.rating===val?0:val);save();renderVideos();}
+      return;
+    }
+    if((b=e.target.closest('[data-delvideo]'))){
+      if(confirm('Убрать это видео из списка?')){
+        S.videos=S.videos.filter(function(x){return x.id!==b.dataset.delvideo;});
+        save();renderVideos();
+      }
       return;
     }
     if((b=e.target.closest('[data-editidea]'))){openIdeaEditor(b.dataset.editidea);return;}
@@ -1499,6 +1726,19 @@
     $('#rwname').value='';$('#rwcost').value='';save();renderRewards();
   });
 
+  /* ---------- тренировки ---------- */
+  if($('#vaddbtn')){
+    $('#vaddbtn').addEventListener('click',function(){
+      var url=$('#vurl').value.trim(), id=ytId(url);
+      if(!id){toast('не вижу ссылку на YouTube');return;}
+      if(S.videos.some(function(x){return x.vid===id;})){toast('такое видео уже есть');return;}
+      var t=$('#vtitle').value.trim()||'тренировка';
+      S.videos.unshift({id:uid(),vid:id,title:t,watched:false,favorite:false,rating:0});
+      $('#vurl').value='';$('#vtitle').value='';save();renderVideos();toast('видео добавлено');
+    });
+    $('#vurl').addEventListener('keydown',function(e){if(e.key==='Enter')$('#vaddbtn').click();});
+  }
+
   /* ---------- фон ---------- */
   var THEMES=[{id:'cream',t:'крем'},{id:'pink',t:'клубника'},{id:'matcha',t:'матча'},{id:'linen',t:'лён'},{id:'photo',t:'своё фото'}];
 
@@ -1650,8 +1890,8 @@
   });
 
   /* ================= СТАРТ ================= */
-  function renderAll(){renderHome();renderWeek();renderHabits();renderMoney();renderRewards();renderGoals();renderIdeas();}
-  function closeOverlay(){$('#overlay').classList.remove('on');}
+  function renderAll(){renderHome();renderWeek();renderHabits();renderMoney();renderRewards();renderGoals();renderIdeas();renderVideos();}
+  function closeOverlay(){$('#overlay').classList.remove('on');$('#modal').classList.remove('wide');}
 
   load();
   $('#nameinput').value=S.name||'Алина';
