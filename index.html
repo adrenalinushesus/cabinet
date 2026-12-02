@@ -173,8 +173,8 @@
   .task .t{flex:1;font-size:14px}
   .task.done .t{color:#9AA28D;text-decoration:line-through}
   .task .tag{font-size:10px;letter-spacing:.05em;text-transform:uppercase;color:#8B937F;background:#F3F2E7;border-radius:6px;padding:2px 6px;margin-left:7px;vertical-align:1px;white-space:nowrap}
-  .task .x{opacity:0;font-size:14px;color:#C4CBB8;padding:0 3px;transition:.15s}
-  .task:hover .x{opacity:1}
+  .task .x{opacity:.4;font-size:15px;color:#C4CBB8;padding:0 4px;min-width:30px;min-height:30px;display:flex;align-items:center;justify-content:center;transition:.15s;border-radius:8px}
+  .task .x:hover,.task .x:active{opacity:1;color:var(--straw);background:rgba(228,104,127,.08)}
 
   /* ---------- привычки ---------- */
   .habit{display:flex;align-items:center;gap:11px;padding:9px 0;border-bottom:1px solid var(--line)}
@@ -1276,6 +1276,10 @@
     if((b=e.target.closest('[data-e]'))){day(dkey(new Date())).energy=+b.dataset.e;save();renderHome();return;}
     if((b=e.target.closest('[data-m]'))){day(dkey(new Date())).mood=+b.dataset.m;save();renderHome();return;}
 
+    if((b=e.target.closest('[data-del]'))){
+      S.tasks=S.tasks.filter(function(x){return x.id!==b.dataset.del;});
+      unaward('task',b.dataset.del);save();renderHome();if(isOn('week'))renderWeek();toast('задача удалена');return;
+    }
     if((b=e.target.closest('[data-task]'))){
       var t=S.tasks.filter(function(x){return x.id===b.dataset.task;})[0];
       if(t){
@@ -1286,10 +1290,6 @@
         if(isOn('week'))renderWeek();
       }
       return;
-    }
-    if((b=e.target.closest('[data-del]'))){
-      S.tasks=S.tasks.filter(function(x){return x.id!==b.dataset.del;});
-      unaward('task',b.dataset.del);save();renderHome();if(isOn('week'))renderWeek();return;
     }
     if((b=e.target.closest('[data-hab]'))){
       var k=dkey(new Date()),h=S.habits.filter(function(x){return x.id===b.dataset.hab;})[0];
