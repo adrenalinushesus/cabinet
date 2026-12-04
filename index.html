@@ -746,6 +746,7 @@
           <thead><tr><th>услуга</th><th>что входит</th><th style="text-align:right">цена</th><th></th></tr></thead>
           <tbody id="svcbody"></tbody>
         </table>
+        <p class="hint" style="margin:12px 0 0">минимальный заказ 700 ₽ · предоплата 50% · два круга правок включены · вертикаль 2–3 дня, длинный ролик 5–7 дней</p>
         <div class="addline">
           <input class="input" id="svcname" placeholder="новая услуга…">
           <input class="input" id="svcprice" placeholder="цена, ₽" style="max-width:130px">
@@ -920,10 +921,12 @@
           <button class="btn" id="connectbtn">подключить</button>
         </div>
         <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
-          <button class="btn ghost sm" id="pullbtn">загрузить из облака</button>
-          <button class="btn ghost sm" id="pushbtn">отправить в облако</button>
+          <button class="btn ghost sm" id="pullbtn">взять из облака</button>
+          <button class="btn ghost sm" id="pushbtn">отправить отсюда в облако</button>
+          <button class="btn ghost sm" id="syncnow">сравнить версии</button>
           <button class="btn ghost sm" id="disconnectbtn">отключить</button>
         </div>
+        <p class="hint" id="synctimes" style="margin:10px 0 0">нажми «сравнить версии», чтобы увидеть, где свежее</p>
       </div>
 
       <div class="card">
@@ -1107,6 +1110,23 @@
   function toast(m){var el=$('#toast');el.textContent=m;el.classList.add('on');clearTimeout(toastT);toastT=setTimeout(function(){el.classList.remove('on');},2400);}
 
   /* ================= ДЕМО ================= */
+  function buildServices(){
+    return [
+      {id:uid(),name:'Вертикальный ролик до 60 сек',desc:'монтаж, субтитры, музыка, цвет',price:'1 200 ₽'},
+      {id:uid(),name:'Пакет вертикальных: 5 или 10',desc:'то же, пакетом',price:'5 000 / 9 000 ₽'},
+      {id:uid(),name:'Нарезка из подкаста или стрима',desc:'поиск моментов, вертикаль, субтитры',price:'700 ₽ за клип'},
+      {id:uid(),name:'Пакет из 10 нарезок',desc:'десять клипов из одного выпуска',price:'6 000 ₽'},
+      {id:uid(),name:'Длинный ролик 10–20 минут',desc:'склейка, звук, цвет, титры',price:'3 500 ₽'},
+      {id:uid(),name:'Длинный ролик 20–40 минут',desc:'то же',price:'6 000 ₽'},
+      {id:uid(),name:'Анимация и графика',desc:'титры, плашки, вставки',price:'+700–1 500 ₽'},
+      {id:uid(),name:'Сложные субтитры',desc:'два языка, стилизация, караоке',price:'+400 ₽'},
+      {id:uid(),name:'Музыка и стоки',desc:'подбор и лицензия',price:'+300 ₽'},
+      {id:uid(),name:'Срочно за 24 часа',desc:'вне очереди',price:'+50%'},
+      {id:uid(),name:'Круг правок сверх двух',desc:'третий и далее',price:'500 ₽'},
+      {id:uid(),name:'Исходный проект Premiere',desc:'файл проекта и материалы',price:'+700 ₽'}
+    ];
+  }
+
   function demo(){
     var t=new Date(), k=dkey(t);
     return {
@@ -1136,14 +1156,8 @@
         {id:uid(),t:'продвинуться на две головы в монтаже',steps:[{id:uid(),t:'курс Content до конца',done:false},{id:uid(),t:'разобрать 5 референсов',done:false}]},
         {id:uid(),t:'всегда заниматься спортом',steps:[{id:uid(),t:'3 тренировки в неделю',done:false}]}
       ],
-      services:[
-        {id:uid(),name:'Reels / Shorts до 60 сек',desc:'монтаж, титры, музыка',price:5000},
-        {id:uid(),name:'Ролик до 5 минут',desc:'монтаж, цвет, звук',price:12000},
-        {id:uid(),name:'Ролик 5–15 минут',desc:'полный цикл',price:20000},
-        {id:uid(),name:'Музыкальный клип',desc:'монтаж под трек',price:60000},
-        {id:uid(),name:'Цветокоррекция',desc:'отдельной услугой',price:5000},
-        {id:uid(),name:'Субтитры',desc:'раскадровка по времени',price:3000}
-      ],
+      services:buildServices(),
+      servicesV:2,
       projects:[
         {id:uid(),client:'Артём',title:'Ролик про путешествие',service:'Ролик 5–15 минут',status:'в работе',amount:20000,prepay:10000,deadline:dkey(addDays(t,5)),note:''},
         {id:uid(),client:'Студия «Тон»',title:'Реклама для кофейни',service:'Reels / Shorts до 60 сек',status:'сдан',amount:8000,prepay:4000,deadline:dkey(addDays(t,-2)),note:''}
@@ -1219,6 +1233,7 @@
     if(!S.theme.palette)S.theme.palette='default';
     if(typeof S.backupAt!=='number')S.backupAt=0;
     if(typeof S.syncBase!=='string')S.syncBase='';
+    if(S.servicesV!==2){S.services=buildServices();S.servicesV=2;}
     S.habits.forEach(function(h){
       if(!h.target)h.target=1;
       if(!h.link&&/пилатес|йог|трениров|спорт/i.test(h.t||''))h.link='video';
@@ -1455,7 +1470,7 @@
       return '<tr data-svc="'+s.id+'">'+
         '<td><input data-f="name" value="'+esc(s.name)+'"></td>'+
         '<td><input data-f="desc" value="'+esc(s.desc||'')+'" placeholder="что входит"></td>'+
-        '<td class="price"><div class="pw"><input data-f="price" type="number" value="'+(+s.price||0)+'"><span>₽</span></div></td>'+
+        '<td class="price"><div class="pw"><input data-f="price" type="text" value="'+esc(s.price||'')+'" placeholder="цена"></div></td>'+
         '<td class="del"><button data-delsvc="'+s.id+'" title="удалить услугу">✕</button></td>'+
         '</tr>';
     }).join('');
@@ -2154,6 +2169,7 @@
     if(name==='videos')renderVideos();
     if(name==='review')renderReview();
     if(name==='year')renderYear();
+    if(name==='settings')updateSyncTimes();
     window.scrollTo(0,0);
     scheduleSparks();
     closeSheet();
@@ -2400,7 +2416,7 @@
       var id=inp.closest('[data-svc]').dataset.svc;
       var s=S.services.filter(function(x){return x.id===id;})[0];
       if(s){
-        if(inp.dataset.f==='price')s.price=+inp.value||0;
+        if(inp.dataset.f==='price')s.price=inp.value;
         else s[inp.dataset.f]=inp.value;
         save();renderMoney();
       }
@@ -2410,7 +2426,7 @@
   });
 
   $('#svcbtn').addEventListener('click',function(){
-    var n=$('#svcname').value.trim(),p=+$('#svcprice').value||0;
+    var n=$('#svcname').value.trim(),p=$('#svcprice').value.trim();
     if(!n)return;
     S.services.push({id:uid(),name:n,desc:'',price:p});
     $('#svcname').value='';$('#svcprice').value='';save();renderMoney();
@@ -2617,18 +2633,19 @@
   function applyRemote(remote){
     var base=S.syncBase;
     S=remote;S.syncBase=base;freshDevice=false;dirty=false;
+    if(S.servicesV!==2){S.services=buildServices();S.servicesV=2;}
     try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}
     renderAll();applyTheme();renderBgs();renderPals();
   }
 
-  function pull(silent){
+  function pull(silent,force){
     var gid=getGist();if(!gid||!getToken()){if(!silent)toast('сначала подключи');return Promise.resolve();}
     setSyncState('загружаю…');
     return gh('/gists/'+gid).then(function(g){
       var f=g.files&&g.files['cabinet.json'];
       if(!f||!f.content)throw new Error('нет данных');
       var remote=JSON.parse(f.content);
-      if(remote.updatedAt&&(freshDevice||remote.updatedAt>=(S.updatedAt||0))){
+      if(force||(remote.updatedAt&&(freshDevice||remote.updatedAt>=(S.updatedAt||0)))){
         applyRemote(remote);setBase(g);
         setSyncState('загружено из облака');
         if(!silent)toast('данные из облака');
@@ -2638,6 +2655,25 @@
         return push();
       }
     }).catch(function(e){setSyncState('ошибка: '+e.message.slice(0,40));});
+  }
+
+  function fmtTs(ts){
+    if(!ts)return '—';
+    var d=new Date(ts);
+    return pad(d.getDate())+'.'+pad(d.getMonth()+1)+' '+pad(d.getHours())+':'+pad(d.getMinutes());
+  }
+
+  function updateSyncTimes(){
+    var el=$('#synctimes');if(!el)return;
+    if(!getToken()||!getGist()){el.textContent='синхронизация не подключена';return;}
+    el.textContent='сравниваю…';
+    gh('/gists/'+getGist()).then(function(g){
+      var f=g.files&&g.files['cabinet.json'],cloud=0;
+      try{cloud=JSON.parse(f.content).updatedAt||0;}catch(e){}
+      var local=S.updatedAt||0;
+      var where=cloud>local?'в облаке':(local>cloud?'здесь':'одинаково');
+      el.innerHTML='здесь: <b>'+fmtTs(local)+'</b> · в облаке: <b>'+fmtTs(cloud)+'</b> — свежее '+where;
+    }).catch(function(e){el.textContent='не смогла сравнить: '+e.message.slice(0,50);});
   }
 
   function push(){
@@ -2689,8 +2725,9 @@
     if(Date.now()-lastCheck<60000)return;
     lastCheck=Date.now();
     gh('/gists/'+getGist()).then(function(g){
-      var remote=g.updated_at||'';
-      if(!S.syncBase||remote<=S.syncBase){if(dirty)push();return;}
+      var remoteTs=g.updated_at?new Date(g.updated_at).getTime():0;
+      if(!remoteTs)return;
+      if(remoteTs<=(S.updatedAt||0)){if(dirty)push();return;}
       if(!dirty){return pull(true);}
       askConflict(g);
     }).catch(function(){});
@@ -2703,8 +2740,15 @@
   }
 
   $('#connectbtn').addEventListener('click',connect);
-  $('#pullbtn').addEventListener('click',function(){pull(false);});
-  $('#pushbtn').addEventListener('click',function(){push().then(function(){toast('отправлено');});});
+  $('#pullbtn').addEventListener('click',function(){
+    if(!confirm('Взять версию из облака? Записи на этом устройстве заменятся облачными.'))return;
+    pull(false,true).then(function(){updateSyncTimes();});
+  });
+  $('#pushbtn').addEventListener('click',function(){
+    if(!confirm('Отправить эту версию в облако? Облачная заменится тем, что здесь.'))return;
+    push().then(function(){toast('отправлено');updateSyncTimes();});
+  });
+  if($('#syncnow'))$('#syncnow').addEventListener('click',updateSyncTimes);
   $('#disconnectbtn').addEventListener('click',function(){
     localStorage.removeItem(TOK);localStorage.removeItem(GID);
     setSyncState('не подключено');toast('синхронизация отключена');
