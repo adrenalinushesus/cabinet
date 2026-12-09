@@ -713,7 +713,10 @@
           <button class="btn" id="wtaskbtn">добавить</button>
         </div>
         <p class="hint" style="margin:8px 0 0">время ставится в режиме «по часам»: нажми + у нужного часа</p>
-        <div style="margin-top:13px"><button class="btn ghost sm" id="rollover">перенести невыполненное на завтра</button></div>
+        <div style="margin-top:13px;display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn ghost sm" id="rollover">перенести невыполненное на завтра</button>
+          <button class="btn ghost sm" id="wkcloseday">закрыть этот день</button>
+        </div>
       </div>
     </section>
 
@@ -1250,9 +1253,9 @@
 
   /* ================= ЗВЁЗДЫ ================= */
   function findEv(t,ref){return S.ledger.filter(function(e){return e.t===t&&e.ref===ref;})[0];}
-  function award(t,ref,n){
+  function award(t,ref,n,date){
     if(findEv(t,ref))return false;
-    S.ledger.push({id:uid(),d:dkey(),t:t,ref:ref,n:n});
+    S.ledger.push({id:uid(),d:date||dkey(),t:t,ref:ref,n:n});
     return true;
   }
   function unaward(t,ref){
@@ -1419,13 +1422,21 @@
       var d=addDays(base,i),k=dkey(d);
       var n=S.tasks.filter(function(x){return x.d===k&&!x.done;}).length;
       var isToday=k===dkey(new Date());
+      var isClosed=!!(S.days[k]&&S.days[k].closed);
       return '<button class="day '+(k===weekCursor?'on':'')+'" data-day="'+k+'">'+
         '<span>'+WDS[(d.getDay()+6)%7]+(isToday?' ·':'')+'</span><b>'+d.getDate()+'</b>'+
-        '<div class="n">'+(n?n:'')+'</div></button>';
+        '<div class="n">'+(isClosed?'✓':(n?n:''))+'</div></button>';
     }).join('');
     var list=S.tasks.filter(function(x){return x.d===weekCursor;}).sort(byTime);
     var dd=new Date(weekCursor+'T00:00:00');
     var head='<div class="hint" style="margin-bottom:6px">'+WD[dd.getDay()]+', '+dd.getDate()+' '+MONTHS[dd.getMonth()]+'</div>';
+    var ro=$('#rollover');
+    if(ro)ro.textContent=(weekCursor<dkey(new Date()))?'перенести невыполненное на сегодня':'перенести невыполненное на завтра';
+    var cd=$('#wkcloseday');
+    if(cd){
+      var isClosed=!!(S.days[weekCursor]&&S.days[weekCursor].closed);
+      cd.textContent=isClosed?'день закрыт ✓ (открыть)':(weekCursor===dkey(new Date())?'закрыть сегодняшний день':'закрыть этот день');
+    }
     $('#weektasks').innerHTML=head+
       (weekView==='time'? renderTimeline(list)
         : (list.map(taskHTML).join('')||'<p class="hint" style="margin:0 0 4px">свободный день</p>'));
@@ -2159,6 +2170,7 @@
   function go(name){
     $$('.screen').forEach(function(s){s.classList.toggle('on',s.dataset.screen===name);});
     $$('#nav button[data-go], #bottom button[data-go]').forEach(function(b){b.classList.toggle('on',b.dataset.go===name);});
+    if(name==='home')renderHome();
     if(name==='week')renderWeek();
     if(name==='habits')renderHabits();
     if(name==='money')renderMoney();
@@ -2302,11 +2314,6 @@
       }
       return;
     }
-    if((b=e.target.closest('[data-status]'))){
-      var p=S.projects.filter(function(x){return x.id===b.dataset.status;})[0];
-      if(p){p.status=b.value;save();renderMoney();}
-      return;
-    }
     if((b=e.target.closest('[data-delproj]'))){
       if(confirm('Удалить проект?')){S.projects=S.projects.filter(function(x){return x.id!==b.dataset.delproj;});save();renderMoney();}
       return;
@@ -2380,11 +2387,36 @@
   });
   $('#habitinput').addEventListener('keydown',function(e){if(e.key==='Enter')$('#habitbtn').click();});
 
+  if($('#wkcloseday'))$('#wkcloseday').addEventListener('click',function(){closeDayByKey(weekCursor);});
+
   $('#rollover').addEventListener('click',function(){
-    var from=weekCursor,to=dkey(addDays(new Date(from+'T00:00:00'),1)),n=0;
+    var from=weekCursor, todayK=dkey(new Date());
+    var to=(from<todayK)?todayK:dkey(addDays(new Date(from+'T00:00:00'),1));
+    if(to===from){to=dkey(addDays(new Date(from+'T00:00:00'),1));}
+    var n=0;
     S.tasks.forEach(function(x){if(x.d===from&&!x.done){x.d=to;n++;}});
-    save();renderWeek();toast(n?'перенесла: '+n:'переносить нечего');
+    save();renderWeek();renderHome();
+    var dd=new Date(to+'T00:00:00');
+    toast(n?('перенесла: '+n+' → '+dd.getDate()+' '+MONTHS[dd.getMonth()]):'переносить нечего');
   });
+
+  function closeDayByKey(k){
+    var D=day(k);
+    if(D.closed){
+      D.closed=false;delete D.closedAt;
+      unaward('day',k);unaward('bonus',k);
+      toast('день открыт снова');
+    }else{
+      D.closed=true;
+      var now=new Date();
+      D.closedAt=pad(now.getHours())+':'+pad(now.getMinutes());
+      var got=5;award('day',k,5,k);
+      var allHab=S.habits.length>0&&S.habits.every(function(h){return (h.log[k]||0)>=(h.target||1);});
+      if(allHab&&award('bonus',k,3,k))got+=3;
+      toast('день закрыт · +'+got+' ★');
+    }
+    save();renderWeek();renderHome();renderReview();renderYear();
+  }
 
   $('#closeday').addEventListener('click',function(){
     var k=dkey(new Date()),D=day(k);
@@ -2399,7 +2431,7 @@
     }else{
       D.closed=false;delete D.closedAt;unaward('day',k);unaward('bonus',k);toast('день открыт снова');
     }
-    save();renderHome();
+    save();renderHome();renderReview();renderYear();
   });
   $('#summary').addEventListener('blur',function(){day(dkey(new Date())).summary=this.value;save();});
 
@@ -2411,6 +2443,15 @@
 
   /* ---------- услуги: правка цен ---------- */
   document.addEventListener('change',function(e){
+    var sel=e.target.closest('[data-status]');
+    if(sel){
+      var pr=S.projects.filter(function(x){return x.id===sel.dataset.status;})[0];
+      if(pr&&pr.status!==sel.value){
+        pr.status=sel.value;save();renderMoney();
+        toast('статус: '+sel.value);
+      }
+      return;
+    }
     var inp=e.target.closest('#svcbody [data-f]');
     if(inp){
       var id=inp.closest('[data-svc]').dataset.svc;
